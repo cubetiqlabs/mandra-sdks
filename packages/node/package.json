@@ -1,0 +1,54 @@
+{
+  "name": "@cubis/mandra",
+  "version": "0.1.0",
+  "description": "Sign people in with Mandra, check its tokens, and call it from a JavaScript server.",
+  "keywords": [
+    "mandra",
+    "oidc",
+    "oauth2",
+    "sso",
+    "iam",
+    "mcp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cubetiqlabs/mandra-sdks.git",
+    "directory": "packages/node"
+  },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "prettier": {
+    "semi": false,
+    "trailingComma": "es5"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2"
+  }
+}
