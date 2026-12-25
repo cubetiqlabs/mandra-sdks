@@ -1,0 +1,6 @@
+.env
+.env.local
+.next/
+.run/
+next-env.d.ts
+*.tsbuildinfo

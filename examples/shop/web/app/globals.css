@@ -1,0 +1,213 @@
+/* Green beans and roast: the shop's own look, not Mandra's. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f3f5f0, #151a16);
+  --paper: light-dark(#ffffff, #1e2520);
+  --ink: light-dark(#1b2a20, #e9efe8);
+  --soft: light-dark(#55645a, #a3b1a6);
+  --line: light-dark(#d5dcd2, #344038);
+  --leaf: light-dark(#1d6b43, #7fd0a0);
+  --on-leaf: light-dark(#ffffff, #10231a);
+  --roast: light-dark(#8a3d12, #f0a878);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    1rem/1.5 "Avenir Next",
+    Avenir,
+    "Segoe UI",
+    Ubuntu,
+    sans-serif;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 1.125rem;
+}
+header,
+main {
+  max-width: 68rem;
+  margin: auto;
+  padding: 1.25rem;
+}
+header,
+header form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+main {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (min-width: 56rem) {
+  main:not(.welcome) {
+    grid-template-columns: 1fr 21rem;
+    align-items: start;
+  }
+}
+section {
+  display: grid;
+  gap: 1.25rem;
+}
+.welcome {
+  min-height: 100dvh;
+  max-width: 34rem;
+  align-content: center;
+  justify-items: start;
+  gap: 1.5rem;
+}
+.welcome h1 {
+  font-size: clamp(2rem, 6vw, 2.75rem);
+}
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.mark svg {
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+button,
+.button {
+  border: 1px solid var(--leaf);
+  border-radius: 999px;
+  background: var(--leaf);
+  color: var(--on-leaf);
+  padding: 0.5rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button.quiet {
+  background: none;
+  border-color: var(--line);
+  color: var(--ink);
+  padding: 0.25rem 0.875rem;
+}
+:focus-visible {
+  outline: 3px solid var(--leaf);
+  outline-offset: 2px;
+}
+ul {
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+li > :last-child {
+  grid-column: 2 / -1;
+  justify-self: start;
+}
+@media (min-width: 40rem) {
+  li {
+    grid-template-columns: 2.5rem 1fr 5rem 10.5rem;
+  }
+  li > :last-child {
+    grid-column: auto;
+    justify-self: end;
+    text-align: right;
+  }
+}
+small,
+aside > p {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+small {
+  display: block;
+}
+.number,
+.amount {
+  font-variant-numeric: tabular-nums;
+}
+.number {
+  color: var(--soft);
+}
+.amount {
+  text-align: right;
+}
+.refunded {
+  color: var(--leaf);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+aside {
+  display: grid;
+  gap: 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.25rem;
+}
+aside form {
+  display: grid;
+  gap: 0.5rem;
+}
+aside button {
+  justify-self: start;
+}
+label {
+  font-weight: 600;
+}
+textarea {
+  width: 100%;
+  border: 1px solid var(--soft);
+  border-radius: 0.5rem;
+  background: var(--page);
+  color: inherit;
+  padding: 0.625rem 0.75rem;
+  font: inherit;
+  resize: vertical;
+}
+.answer {
+  display: grid;
+  gap: 0.5rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.answer.done p {
+  color: var(--leaf);
+  font-weight: 600;
+}
+a:not(.button) {
+  color: var(--leaf);
+  font-weight: 600;
+}
+[role="alert"],
+.answer.failed p {
+  color: var(--roast);
+}
