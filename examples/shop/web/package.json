@@ -1,0 +1,23 @@
+{
+  "name": "shop-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -H localhost -p 4000",
+    "build": "next build",
+    "start": "next start -H localhost -p 4000",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@cubis/mandra": "file:../../../packages/node",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "^19",
+    "typescript": "7.1.2"
+  }
+}

@@ -18,7 +18,7 @@ All three do the same things, under the names each language would use:
 | **API** | Ask what somebody may do, check API keys, manage an organization |
 | **Webhooks** | Read and check a message |
 
-Each package has a website and a command line tool in `examples/`.
+Each package has a website and a command line tool in `examples/`. [examples/shop](examples/shop) puts them together: a Next.js website, a Go API and an AI agent that asks before it acts.
 
 ## Safe by default
 
