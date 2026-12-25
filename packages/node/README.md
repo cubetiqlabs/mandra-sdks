@@ -80,6 +80,17 @@ const asked = await agent.ask({
 const yes = await agent.answer(asked)
 ```
 
+An agent does best with a key pair of its own. The private key is never sent, and Mandra has only the public half:
+
+```ts
+const { privateKey, publicKey } = newOwnKey() // once: keep the first as a secret, and add the second in Mandra
+const agent = new Machine({
+  issuer: "https://id.example.com",
+  id: "sa_...",
+  privateKey,
+})
+```
+
 Give `platformToken` instead of `key` to use the token that GitHub Actions, Kubernetes or a cloud gives, so there is no key to store.
 
 ## Permissions, keys and webhooks

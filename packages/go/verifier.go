@@ -32,6 +32,7 @@ const (
 	keysLast     = 24 * time.Hour   // and stop trusting keys not confirmed for this long
 	fetchGap     = 10 * time.Second // between fetches, whatever tokens turn up
 	maxToken     = 16 << 10
+	accessType   = "at+jwt" // RFC 9068
 	signOutEvent = "http://schemas.openid.net/event/backchannel-logout"
 	metadataPath = "/.well-known/oauth-protected-resource"
 )
@@ -186,11 +187,12 @@ func (v *Verifier) challenge(code string, scopes []string) string {
 // error wraps ErrInvalid (answer 401) or ErrUnavailable (answer 503).
 func (v *Verifier) Verify(ctx context.Context, token string) (*Claims, error) {
 	var c Claims
-	if err := v.open(ctx, token, &c); err != nil {
+	typ, err := v.open(ctx, token, &c)
+	if err != nil {
 		return nil, err
 	}
 	switch {
-	case c.TokenUse != "access":
+	case typ != accessType && (typ != "" && typ != "jwt" || c.TokenUse != "access"):
 		// An ID token has the same issuer, key and audience.
 		return nil, refuse("not an access token")
 	case c.Subject == "":
@@ -201,34 +203,35 @@ func (v *Verifier) Verify(ctx context.Context, token string) (*Claims, error) {
 
 // open reads a token into claims once its signature, issuer, audience and
 // dates are right. What the token is for is left to the caller.
-func (v *Verifier) open(ctx context.Context, token string, claims any) error {
+func (v *Verifier) open(ctx context.Context, token string, claims any) (typ string, err error) {
 	if len(token) > maxToken {
-		return refuse("the token is too long")
+		return "", refuse("the token is too long")
 	}
 	parsed, err := jwt.ParseSigned(token, []jose.SignatureAlgorithm{jose.ES256})
 	if err != nil || len(parsed.Headers) != 1 || strings.ContainsAny(token, " \t\r\n") {
-		return refuse("not an ES256 token")
+		return "", refuse("not an ES256 token")
 	}
 	key, err := v.key(ctx, parsed.Headers[0].KeyID)
 	if err != nil {
-		return err
+		return "", err
 	}
 	var c jwt.Claims
 	if err := parsed.Claims(key.Key, &c, claims); err != nil {
-		return refuse("bad signature or claims")
+		return "", refuse("bad signature or claims")
 	}
 	now := v.now()
 	switch {
 	case c.Issuer != v.issuer:
-		return refuse("another issuer")
+		return "", refuse("another issuer")
 	case !slices.ContainsFunc(v.audiences, c.Audience.Contains):
-		return refuse("another audience")
+		return "", refuse("another audience")
 	case c.Expiry == nil || now.After(c.Expiry.Time().Add(leeway)):
-		return refuse("expired")
+		return "", refuse("expired")
 	case c.NotBefore != nil && now.Before(c.NotBefore.Time().Add(-leeway)):
-		return refuse("not valid yet")
+		return "", refuse("not valid yet")
 	}
-	return nil
+	typ, _ = parsed.Headers[0].ExtraHeaders[jose.HeaderType].(string)
+	return strings.TrimPrefix(strings.ToLower(typ), "application/"), nil
 }
 
 // SignOut is who signed out, and of which sign-in.
@@ -247,10 +250,11 @@ func (v *Verifier) SignedOut(ctx context.Context, logoutToken string) (*SignOut,
 		Nonce   *json.RawMessage           `json:"nonce"`
 		Events  map[string]json.RawMessage `json:"events"`
 	}
-	if err := v.open(ctx, logoutToken, &c); err != nil {
+	typ, err := v.open(ctx, logoutToken, &c)
+	if err != nil {
 		return nil, err
 	}
-	if _, event := c.Events[signOutEvent]; !event || c.Nonce != nil || c.Subject == "" || c.Session == "" {
+	if _, event := c.Events[signOutEvent]; !event || typ == accessType || c.Nonce != nil || c.Subject == "" || c.Session == "" {
 		return nil, refuse("not a logout token")
 	}
 	return &SignOut{c.Subject, c.Session}, nil

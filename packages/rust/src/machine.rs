@@ -15,6 +15,7 @@ use url::form_urlencoded;
 use crate::{
     app::introspect,
     error::{Error, Result, config, invalid},
+    key::OwnKey,
     remote::{Login, Remote, Waiting, granted, interval, later, now, since, text, until},
     verifier::Claims,
 };
@@ -31,6 +32,7 @@ pub type PlatformToken =
 #[derive(Clone)]
 enum Proof {
     Key(String),
+    Own(OwnKey),
     Platform(PlatformToken),
 }
 
@@ -121,6 +123,13 @@ impl Machine {
         Self::with(issuer, id, Proof::Key(key.to_owned()))
     }
 
+    /// Signs in with a key pair of the program's own, which is the best way for an
+    /// agent: the private key is never sent, so there is nothing to steal on the
+    /// way or at Mandra.
+    pub fn with_own_key(issuer: &str, id: &str, key: OwnKey) -> Result<Self> {
+        Self::with(issuer, id, Proof::Own(key))
+    }
+
     /// Signs in with the token that GitHub Actions, Kubernetes or a cloud gives
     /// what runs there, so there is nothing to store. `token` is called each time
     /// one is needed; its only audience must be the issuer.
@@ -154,6 +163,7 @@ impl Machine {
 
     async fn login(&self) -> Result<Login> {
         let token = match &self.proof {
+            Proof::Own(key) => key.statement(&self.id, &self.remote.issuer)?,
             Proof::Key(key) => return Ok(Login::Basic(self.id.clone(), key.clone())),
             Proof::Platform(token) => token().await?,
         };

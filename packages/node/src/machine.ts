@@ -9,6 +9,7 @@ import {
   text,
   wait,
 } from "./http.ts"
+import { signerOf } from "./key.ts"
 import type { Claims } from "./verifier.ts"
 
 const RENEW_BEFORE = 120_000
@@ -23,6 +24,10 @@ export type MachineOptions = {
   id: string
   /** Its key, mnd_.... */
   key?: string
+  /** Instead of a key: a private key of its own, as newOwnKey made it. It is never
+   * sent, so there is nothing to steal on the way or at Mandra. The best way for
+   * an agent. */
+  privateKey?: string
   /** Instead of a key: the token that GitHub Actions, Kubernetes or a cloud
    * gives what runs there, so there is nothing to store. Called each time one is
    * needed; its only audience must be the issuer. */
@@ -69,16 +74,19 @@ export class Machine {
   readonly #kept = new Map<string, Kept>()
 
   constructor(options: MachineOptions) {
-    const { issuer, id, key, platformToken } = options
+    const { issuer, id, key, privateKey, platformToken } = options
     if (!id) throw new TypeError("mandra: the service account's id is missing")
-    if (!key === !platformToken)
-      throw new TypeError("mandra: give either a key or platformToken")
+    const ways = [key, privateKey, platformToken].filter((v) => !!v)
+    if (ways.length !== 1)
+      throw new TypeError("mandra: give a key, a privateKey or platformToken")
     this.#remote = new Remote(issuer, options.fetch)
     this.#id = id
     this.#keyed = !!key
+    const statement =
+      privateKey && signerOf(privateKey, id, this.#remote.issuer)
     this.#login = async () => {
       if (key) return { basic: [id, key] }
-      const token = await platformToken!()
+      const token = statement ? statement() : await platformToken!()
       if (!token)
         throw new TypeError("mandra: the platform gave an empty token")
       return {

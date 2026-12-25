@@ -57,6 +57,14 @@ asked, err := agent.Ask(ctx, mandra.Approval{
 yes, err := agent.Answer(ctx, asked)
 ```
 
+An agent does best with a key pair of its own. The private key is never sent, and Mandra has only the public half:
+
+```go
+key, err := mandra.NewOwnKey() // once: keep key.Private() as a secret, and add key.Public() in Mandra
+key, err := mandra.ReadOwnKey(os.Getenv("MANDRA_PRIVATE_KEY"))
+agent, err := mandra.NewMachineWithOwnKey("https://id.example.com", "sa_...", key)
+```
+
 `NewMachineWithoutKey` uses the token that GitHub Actions, Kubernetes or a cloud gives, so there is no key to store.
 
 ## Permissions, keys and webhooks

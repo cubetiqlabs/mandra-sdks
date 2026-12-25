@@ -7,6 +7,7 @@
 mod api;
 mod app;
 mod error;
+mod key;
 mod machine;
 mod remote;
 #[cfg(feature = "tower")]
@@ -20,6 +21,7 @@ mod tests;
 pub use api::{Api, Key, Pages, Place};
 pub use app::{App, DeviceSignIn, Flow, Person, SignIn, Tokens, UserInfo};
 pub use error::{Error, Refusal, Result};
+pub use key::OwnKey;
 pub use machine::{Acting, Approval, Asked, Machine, PlatformToken};
 #[cfg(feature = "tower")]
 pub use tower::{Require, RequireLayer};

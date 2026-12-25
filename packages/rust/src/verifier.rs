@@ -23,6 +23,7 @@ const REFRESH_AFTER: Duration = Duration::from_secs(3600); // look for new and w
 const KEYS_LAST: Duration = Duration::from_secs(24 * 3600); // and stop trusting keys not confirmed for this long
 const FETCH_GAP: Duration = Duration::from_secs(10); // between fetches, whatever tokens turn up
 const MAX_TOKEN: usize = 16 << 10;
+pub(crate) const ACCESS: &str = "at+jwt"; // RFC 9068
 const SIGN_OUT: &str = "http://schemas.openid.net/event/backchannel-logout";
 const METADATA: &str = "/.well-known/oauth-protected-resource";
 
@@ -254,9 +255,10 @@ impl Verifier {
 
     /// Checks an access token's signature, issuer, audience, dates and purpose.
     pub async fn verify(&self, token: &str) -> Result<Claims> {
-        let c = self.open(token).await?;
+        let (typ, c) = self.open(token).await?;
         // An ID token has the same issuer, key and audience.
-        if c["token_use"] != "access" {
+        let plain = typ.is_empty() || typ == "jwt";
+        if typ != ACCESS && !(plain && c["token_use"] == "access") {
             return Err(invalid("not an access token"));
         }
         let claims = Claims::of(&c);
@@ -312,11 +314,16 @@ impl Verifier {
     /// `session`, then answer 204. Answer 400 when it is [`Error::Invalid`];
     /// anything but 2xx is tried again.
     pub async fn signed_out(&self, logout_token: &str) -> Result<SignOut> {
-        let c = self.open(logout_token).await?;
+        let (typ, c) = self.open(logout_token).await?;
         let person = c["sub"].as_str().unwrap_or_default();
         let session = c["sid"].as_str().unwrap_or_default();
         let event = c["events"].get(SIGN_OUT).is_some();
-        if !event || c.get("nonce").is_some() || person.is_empty() || session.is_empty() {
+        if !event
+            || typ == ACCESS
+            || c.get("nonce").is_some()
+            || person.is_empty()
+            || session.is_empty()
+        {
             return Err(invalid("not a logout token"));
         }
         Ok(SignOut {
@@ -325,10 +332,10 @@ impl Verifier {
         })
     }
 
-    /// The claims of any of Mandra's tokens, once its signature, issuer,
+    /// The `typ` and the claims of any of Mandra's tokens, once its signature, issuer,
     /// audience and dates are right. What the token is for is left to the
     /// caller.
-    pub(crate) async fn open(&self, token: &str) -> Result<Value> {
+    pub(crate) async fn open(&self, token: &str) -> Result<(String, Value)> {
         if token.len() > MAX_TOKEN {
             return Err(invalid("the token is too long"));
         }
@@ -336,13 +343,15 @@ impl Verifier {
         if head.alg != Algorithm::ES256 || head.crit.is_some() {
             return Err(invalid("not an ES256 token"));
         }
+        let typ = head.typ.unwrap_or_default().to_ascii_lowercase();
+        let typ = typ.strip_prefix("application/").unwrap_or(&typ).to_owned();
         let id = head.kid.filter(|id| !id.is_empty());
         let id = id.ok_or_else(|| invalid("no key id"))?;
         let keys = self.store.keys_with(&id).await?;
         let key = keys.by_id.get(&id).ok_or_else(|| invalid("unknown key"))?;
         let data = decode::<Map<String, Value>>(token, key, &self.rules)
             .map_err(|e| invalid(e.to_string()))?;
-        Ok(Value::Object(data.claims))
+        Ok((typ, Value::Object(data.claims)))
     }
 }
 

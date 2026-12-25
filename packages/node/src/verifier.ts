@@ -6,6 +6,7 @@ const REFRESH_AFTER = 3_600_000 // look for new and withdrawn keys this often
 const KEYS_LAST = 24 * 3_600_000 // and stop trusting keys not confirmed for this long
 const FETCH_GAP = 10_000 // between fetches, whatever tokens turn up
 const MAX_TOKEN = 16 << 10
+export const ACCESS = "at+jwt" // RFC 9068
 const SIGN_OUT = "http://schemas.openid.net/event/backchannel-logout"
 const METADATA = "/.well-known/oauth-protected-resource"
 
@@ -164,9 +165,12 @@ export class Verifier {
   /** Checks an access token's signature, issuer, audience, dates and purpose.
    * Throws a MandraError with status 401 or 503. */
   async verify(token: string): Promise<Claims> {
-    const c = await this.open(token)
+    const { typ, claims: c } = await this.open(token)
     // An ID token has the same issuer, key and audience.
-    if (c.token_use !== "access") throw invalid("not an access token")
+    const access =
+      typ === ACCESS ||
+      ((typ === "" || typ === "jwt") && c.token_use === "access")
+    if (!access) throw invalid("not an access token")
     if (!c.sub) throw invalid("no subject")
     return claimsOf(c)
   }
@@ -208,12 +212,13 @@ export class Verifier {
    * or 503; anything but 2xx is tried again. */
   async signedOut(logoutToken: string): Promise<SignOut> {
     const no = (why: string) => new MandraError(why, 400, "invalid_request")
-    const c = await this.open(logoutToken).catch((e) => {
+    const { typ, claims: c } = await this.open(logoutToken).catch((e) => {
       throw e instanceof MandraError && e.status === 401 ? no(e.message) : e
     })
     const events = c.events as Record<string, unknown> | null | undefined
     if (
       events?.[SIGN_OUT] === undefined ||
+      typ === ACCESS ||
       c.nonce !== undefined ||
       !c.sub ||
       !text(c.sid)
@@ -248,12 +253,12 @@ export class Verifier {
   /** The claims of any of Mandra's tokens, once its signature, issuer, audience
    * and dates are right. What the token is for is left to the caller.
    * @internal */
-  async open(token: string): Promise<JWTPayload> {
+  async open(token: string): Promise<{ typ: string; claims: JWTPayload }> {
     if (typeof token !== "string" || token.length > MAX_TOKEN)
       throw invalid("the token is too long")
     if (/\s/.test(token)) throw invalid("not a token")
     try {
-      const { payload } = await jwtVerify(
+      const { payload, protectedHeader } = await jwtVerify(
         token,
         ({ kid }) => this.#key(text(kid)),
         {
@@ -264,7 +269,8 @@ export class Verifier {
           requiredClaims: ["exp"],
         }
       )
-      return payload
+      const typ = text(protectedHeader.typ).toLowerCase()
+      return { typ: typ.replace(/^application\//, ""), claims: payload }
     } catch (e) {
       if (e instanceof errors.JOSEError) throw invalid(e.message)
       throw e

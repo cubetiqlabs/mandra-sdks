@@ -63,11 +63,16 @@ func NewMachineWithoutKey(issuer, id string, token func(ctx context.Context) (st
 		if err == nil && assertion == "" {
 			err = errors.New("mandra: the platform gave an empty token")
 		}
-		form.Set("client_id", id)
-		form.Set("client_assertion_type", "urn:ietf:params:oauth:client-assertion-type:jwt-bearer")
-		form.Set("client_assertion", assertion)
+		assert(form, id, assertion)
 		return [2]string{}, err
 	})
+}
+
+// assert signs in with a signed token in place of a secret (RFC 7523).
+func assert(form url.Values, id, token string) {
+	form.Set("client_id", id)
+	form.Set("client_assertion_type", "urn:ietf:params:oauth:client-assertion-type:jwt-bearer")
+	form.Set("client_assertion", token)
 }
 
 func newMachine(issuer, id string, as login) (*Machine, error) {

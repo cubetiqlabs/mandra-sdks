@@ -8,7 +8,7 @@ import {
   text,
   wait,
 } from "./http.ts"
-import { type Claims, claimsOf, Verifier } from "./verifier.ts"
+import { ACCESS, type Claims, claimsOf, Verifier } from "./verifier.ts"
 
 const LEEWAY = 30 // seconds
 
@@ -267,10 +267,15 @@ export class App {
   /** Checks an ID token. nonce is left out when the request could not have one.
    * @internal */
   async person(idToken: string, nonce?: string): Promise<Person> {
-    const c = await this.#verifier.open(idToken).catch((e) => {
+    const { typ, claims: c } = await this.#verifier.open(idToken).catch((e) => {
       throw e instanceof MandraError && e.status === 401 ? refuse(e.message) : e
     })
-    if (!c.sub || c.token_use !== undefined || c.events !== undefined)
+    if (
+      !c.sub ||
+      typ === ACCESS ||
+      c.token_use !== undefined ||
+      c.events !== undefined
+    )
       throw refuse("not an ID token")
     if (c.azp !== undefined && c.azp !== this.#id)
       throw refuse("an ID token of another app")

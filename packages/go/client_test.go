@@ -9,10 +9,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/go-jose/go-jose/v4"
+	"github.com/go-jose/go-jose/v4/jwt"
 )
 
 func answer(w http.ResponseWriter, status int, body any) {
@@ -273,6 +277,71 @@ func TestMachineKeepsItsToken(t *testing.T) {
 	}
 	if s := fmt.Sprintf("%v %+v %#v", m, m, m); strings.Contains(s, "secret") {
 		t.Errorf("the key shows: %s", s)
+	}
+}
+
+func TestMachineWithOwnKey(t *testing.T) {
+	v := read(t).OwnKey
+	key := must(ReadOwnKey(string(v.Private)))
+	var got, want map[string]any
+	_ = json.Unmarshal([]byte(key.Public()), &got)
+	_ = json.Unmarshal(v.Public, &want)
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("public: %v, want %v", got, want)
+	}
+	if again := must(ReadOwnKey(key.Private())); again.Public() != key.Public() {
+		t.Error("it changed on the way")
+	}
+	for _, shown := range []string{fmt.Sprint(key), fmt.Sprintf("%v %+v %#v", key, *key, key)} {
+		if strings.Contains(shown, key.key.D.String()) || strings.Contains(shown, `"d"`) {
+			t.Errorf("shown: %s", shown)
+		}
+	}
+	made := must(NewOwnKey())
+	if made.Public() == must(NewOwnKey()).Public() || strings.Contains(made.Public(), `"d"`) {
+		t.Error("a new key")
+	}
+	for _, bad := range []string{"", "x", string(v.Public), `{"kty":"oct","k":"c2VjcmV0"}`, strings.Replace(string(v.Private), `"x"`, `"q"`, 1)} {
+		if _, err := ReadOwnKey(bad); err == nil {
+			t.Errorf("read %q", bad)
+		}
+	}
+
+	i := newIssuer(t)
+	seen := map[any]bool{}
+	i.answer = func(w http.ResponseWriter, r *http.Request) {
+		_ = r.ParseForm()
+		if r.Header.Get("Authorization") != "" || r.PostForm.Get("client_id") != "sa_1" || r.PostForm.Get("client_assertion_type") != "urn:ietf:params:oauth:client-assertion-type:jwt-bearer" {
+			t.Errorf("signed in with %v", r.PostForm)
+		}
+		token := must(jwt.ParseSigned(r.PostForm.Get("client_assertion"), []jose.SignatureAlgorithm{jose.ES256}))
+		if h := token.Headers[0]; h.KeyID != want["kid"] || h.ExtraHeaders["typ"] != "client-authentication+jwt" {
+			t.Errorf("header: %+v", h)
+		}
+		var public jose.JSONWebKey
+		_ = json.Unmarshal(v.Public, &public)
+		var c map[string]any
+		if err := token.Claims(public.Key, &c); err != nil {
+			t.Error(err)
+		}
+		life := c["exp"].(float64) - c["iat"].(float64)
+		if c["iss"] != "sa_1" || c["sub"] != "sa_1" || c["aud"] != i.URL || seen[c["jti"]] || len(c["jti"].(string)) < 22 || life <= 0 || life > 300 {
+			t.Errorf("claims: %v", c)
+		}
+		seen[c["jti"]] = true
+		answer(w, 200, M{"access_token": "at", "token_type": "Bearer", "expires_in": 600})
+	}
+	m := must(NewMachineWithOwnKey(i.URL, "sa_1", key))
+	for range 2 {
+		if _, err := m.ActFor(t.Context(), "person"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(seen) != 2 {
+		t.Errorf("%d statements for two calls", len(seen))
+	}
+	if _, err := NewMachineWithOwnKey(i.URL, "sa_1", nil); err == nil {
+		t.Error("without a key")
 	}
 }
 
