@@ -10,7 +10,7 @@ use url::form_urlencoded;
 use crate::{
     error::{Error, Result, config, invalid},
     remote::{Login, Remote, Waiting, granted, interval, later, now, read, since, text},
-    verifier::{Claims, Verifier, at},
+    verifier::{ACCESS, Claims, Verifier, at},
 };
 
 const LEEWAY: Duration = Duration::from_secs(30);
@@ -161,7 +161,7 @@ impl fmt::Debug for DeviceSignIn {
     }
 }
 
-fn random() -> Result<String> {
+pub(crate) fn random() -> Result<String> {
     let mut bytes = [0; 32];
     rand::fill(&mut bytes).map_err(|_| config("this computer gives no random numbers"))?;
     Ok(URL_SAFE_NO_PAD.encode(bytes))
@@ -348,9 +348,13 @@ impl App {
 
     /// Checks an ID token. `nonce` is `None` when the request could not have one.
     pub(crate) async fn person(&self, id_token: &str, nonce: Option<&str>) -> Result<Person> {
-        let c = self.verifier.open(id_token).await?;
+        let (typ, c) = self.verifier.open(id_token).await?;
         let id = text(&c, "sub");
-        if id.is_empty() || c.get("token_use").is_some() || c.get("events").is_some() {
+        if id.is_empty()
+            || typ == ACCESS
+            || c.get("token_use").is_some()
+            || c.get("events").is_some()
+        {
             return Err(invalid("not an ID token"));
         }
         if c.get("azp").is_some_and(|azp| *azp != self.id) {

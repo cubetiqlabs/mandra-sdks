@@ -84,6 +84,17 @@ let yes = agent.answer(&asked).await?;
 # Ok(()) }
 ```
 
+An agent does best with a key pair of its own. The private key is never sent, and Mandra has only the public half:
+
+```rust,no_run
+use mandra::{Machine, OwnKey};
+
+# fn f(kept: &str) -> mandra::Result<()> {
+let key = OwnKey::generate()?; // once: keep key.private_jwk() as a secret, and add key.public_jwk() in Mandra
+let agent = Machine::with_own_key("https://id.example.com", "sa_...", OwnKey::from_jwk(kept)?)?;
+# Ok(()) }
+```
+
 `Machine::without_key` uses the token that GitHub Actions, Kubernetes or a cloud gives, so there is no key to store.
 
 ## Permissions, keys and webhooks

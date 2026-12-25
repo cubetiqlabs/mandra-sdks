@@ -1,10 +1,20 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
 import { afterEach, beforeEach, mock, test } from "node:test"
 import { inspect } from "node:util"
+import { importJWK, jwtVerify } from "jose"
 import { challengeOf } from "../src/app.ts"
-import { API, App, type Claims, Machine, MandraError } from "../src/index.ts"
+import {
+  API,
+  App,
+  type Claims,
+  Machine,
+  MandraError,
+  newOwnKey,
+  publicKeyOf,
+} from "../src/index.ts"
 import { claims, issuer, mandra, now, pair, type Pair, sign } from "./mandra.ts"
 
 let one: Pair
@@ -279,6 +289,56 @@ test("a service account keeps its token", async () => {
   assert.ok(
     !inspect(machine, { depth: 9, showHidden: true }).includes("live_secret")
   )
+})
+
+test("a machine with its own key", async () => {
+  const { own_key: own } = JSON.parse(
+    readFileSync(new URL("../../../spec/vectors.json", import.meta.url), "utf8")
+  )
+  const privateKey = JSON.stringify(own.private)
+  assert.deepEqual(JSON.parse(publicKeyOf(privateKey)), own.public)
+  const made = newOwnKey()
+  assert.notEqual(made.publicKey, newOwnKey().publicKey)
+  assert.equal(publicKeyOf(made.privateKey), made.publicKey)
+  assert.equal(JSON.parse(made.publicKey).d, undefined)
+  const bads = ["", "x", JSON.stringify(own.public), '{"kty":"oct","k":"eA"}']
+  for (const bad of bads) {
+    assert.throws(() => publicKeyOf(bad), TypeError, bad)
+    const options = { issuer, id: "sa_1", privateKey: bad }
+    assert.throws(() => new Machine(options), TypeError, bad)
+  }
+  assert.throws(
+    () => new Machine({ issuer, id: "sa_1", key: "mnd_1", privateKey }),
+    TypeError
+  )
+
+  const agent = new Machine({
+    issuer,
+    id: "sa_1",
+    privateKey,
+    fetch: server.fetch,
+  })
+  server.answer = () =>
+    Response.json({ access_token: "at", token_type: "Bearer", expires_in: 600 })
+  const seen = new Set()
+  for (let i = 0; i < 2; i++) {
+    await agent.actFor("person")
+    const { form, headers } = last()
+    assert.equal(headers.get("authorization"), null)
+    assert.equal(form.client_id, "sa_1")
+    const { payload, protectedHeader } = await jwtVerify(
+      form.client_assertion!,
+      await importJWK(own.public, "ES256"),
+      { issuer: "sa_1", subject: "sa_1", typ: "client-authentication+jwt" }
+    )
+    assert.equal(protectedHeader.kid, own.public.kid)
+    assert.equal(payload.aud, issuer)
+    assert.ok(payload.jti!.length >= 22)
+    const life = payload.exp! - payload.iat!
+    assert.ok(life > 0 && life <= 300)
+    seen.add(payload.jti)
+  }
+  assert.equal(seen.size, 2)
 })
 
 test("an agent acts for a person, and asks them first", async () => {

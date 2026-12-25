@@ -40,6 +40,7 @@ type vectors struct {
 		Scopes                                         []string
 		Details                                        []map[string]any
 	}]
+	OwnKey     struct{ Private, Public json.RawMessage } `json:"own_key"`
 	Signouts   []vector[struct{ Person, Session string }]
 	Identities []vector[struct {
 		Subject, Session string

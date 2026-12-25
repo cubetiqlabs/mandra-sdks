@@ -750,6 +750,65 @@ async fn a_service_account_keeps_its_token() {
 }
 
 #[tokio::test]
+async fn a_machine_with_its_own_key() {
+    use base64::{Engine, prelude::BASE64_URL_SAFE_NO_PAD as B64};
+    let own = serde_json::from_str::<Value>(include_str!("../../../spec/vectors.json")).unwrap()["own_key"]
+        .clone();
+    let key = OwnKey::from_jwk(&own["private"].to_string()).unwrap();
+    let public: Value = serde_json::from_str(&key.public_jwk()).unwrap();
+    assert_eq!(public, own["public"]);
+    let again = OwnKey::from_jwk(&key.private_jwk().unwrap()).unwrap();
+    assert_eq!(again.public_jwk(), key.public_jwk());
+    let secret = own["private"]["d"].as_str().unwrap();
+    assert!(!format!("{key:?}").contains(secret));
+    let made = OwnKey::generate().unwrap();
+    assert_ne!(made.public_jwk(), OwnKey::generate().unwrap().public_jwk());
+    assert!(!made.public_jwk().contains("\"d\""));
+    let mut mixed = own["private"].clone();
+    mixed["x"] = serde_json::from_str::<Value>(&made.public_jwk()).unwrap()["x"].clone();
+    for bad in [
+        "",
+        "x",
+        r#"{"kty":"oct","k":"eA"}"#,
+        &own["public"].to_string(),
+        &mixed.to_string(),
+    ] {
+        assert!(OwnKey::from_jwk(bad).is_err(), "{bad}");
+    }
+
+    let m = mandra(&[]).await;
+    m.answers(|_| (200, token("at")));
+    let agent = Machine::with_own_key(&m.url, "sa_1", key).unwrap();
+    let mut seen = std::collections::HashSet::new();
+    for _ in 0..2 {
+        agent.act_for("person", &[]).await.unwrap();
+        let call = m.last();
+        assert_eq!(call.auth, "");
+        assert_eq!(call.form["client_id"], "sa_1");
+        let statement = &call.form["client_assertion"];
+        let head = jsonwebtoken::decode_header(statement).unwrap();
+        assert_eq!(head.typ.as_deref(), Some("client-authentication+jwt"));
+        assert_eq!(head.kid.as_deref(), own["public"]["kid"].as_str());
+        let jwk: Jwk = serde_json::from_value(own["public"].clone()).unwrap();
+        let mut rules = jsonwebtoken::Validation::new(Algorithm::ES256);
+        rules.set_audience(&[&m.url]);
+        let by = jsonwebtoken::DecodingKey::from_jwk(&jwk).unwrap();
+        let c = jsonwebtoken::decode::<Value>(statement, &by, &rules)
+            .unwrap()
+            .claims;
+        assert_eq!(
+            (&c["iss"], &c["sub"], &c["aud"]),
+            (&json!("sa_1"), &json!("sa_1"), &json!(m.url))
+        );
+        let life = c["exp"].as_i64().unwrap() - c["iat"].as_i64().unwrap();
+        assert!(life > 0 && life <= 300);
+        let number = c["jti"].as_str().unwrap().to_owned();
+        assert!(B64.decode(&number).unwrap().len() >= 16);
+        assert!(seen.insert(number));
+    }
+}
+
+#[tokio::test]
 async fn an_agent_acts_for_a_person_and_asks_them_first() {
     let m = mandra(&[]).await;
     let agent =

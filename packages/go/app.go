@@ -257,11 +257,12 @@ func (a *App) person(ctx context.Context, token string, nonce *string) (*Person,
 		Use      string          `json:"token_use"`
 		Events   json.RawMessage `json:"events"`
 	}
-	if err := a.verifier.open(ctx, token, &c); err != nil {
+	typ, err := a.verifier.open(ctx, token, &c)
+	if err != nil {
 		return nil, err
 	}
 	switch {
-	case c.Subject == "" || c.Use != "" || c.Events != nil:
+	case c.Subject == "" || c.Use != "" || typ == accessType || c.Events != nil:
 		return nil, refuse("not an ID token")
 	case c.Party != "" && c.Party != a.id:
 		return nil, refuse("an ID token of another app")

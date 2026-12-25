@@ -26,5 +26,6 @@ export {
   type Asked,
   type MachineOptions,
 } from "./machine.ts"
+export { newOwnKey, publicKeyOf, type OwnKey } from "./key.ts"
 export { API, type APIOptions, type KeyInfo, type Where } from "./api.ts"
 export { readWebhook, type WebhookEvent } from "./webhook.ts"
