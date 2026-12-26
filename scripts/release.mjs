@@ -53,12 +53,14 @@ export function section(changelog, title) {
   return rest.slice(0, to < 0 ? undefined : to).join("\n").trim()
 }
 
-/** Turns "Unreleased" into the version. */
+/** Turns "Unreleased" into the version. With nothing new since 1.2.0-rc.1, its
+    notes become those of 1.2.0. */
 export function date(changelog, version, day) {
-  if (!section(changelog, "Unreleased"))
-    throw new Error('CHANGELOG.md has nothing under "## Unreleased": say there what changed')
   if (section(changelog, version) !== undefined) throw new Error(`CHANGELOG.md already has ${version}`)
-  return changelog.replace("\n## Unreleased\n", `\n## ${version} (${day})\n`)
+  const latest = changelog.match(/^## .*$/m)?.[0] ?? ""
+  const from = section(changelog, "Unreleased") ? "## Unreleased" : latest.startsWith(`## ${version}-`) && latest
+  if (!from) throw new Error('CHANGELOG.md has nothing under "## Unreleased": say there what changed')
+  return changelog.replace(`\n${from}\n`, `\n## ${version} (${day})\n`)
 }
 
 const read = (file) => readFileSync(file, "utf8")

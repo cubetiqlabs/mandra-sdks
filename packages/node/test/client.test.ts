@@ -177,16 +177,32 @@ test("an app's other calls", async () => {
   )
 })
 
-/** Lets timers pass until work is done. */
-async function hurry<T>(work: Promise<T>): Promise<T> {
-  let done = false
-  const settle = () => void (done = true)
-  work.then(settle, settle)
-  while (!done) {
-    mock.timers.tick(1000)
-    await new Promise((next) => setImmediate(next))
+/** Lets time pass until work is done, but only while it sleeps: checking a
+ * signature takes real time, in which the clock must stand still. */
+async function hurry<T>(start: () => Promise<T>): Promise<T> {
+  const { setTimeout } = globalThis
+  let asleep = 0
+  const counted = (wake: () => void, ms?: number) => {
+    asleep++
+    return setTimeout(() => {
+      asleep--
+      wake()
+    }, ms)
   }
-  return work
+  globalThis.setTimeout = counted as typeof setTimeout
+  try {
+    let done = false
+    const settle = () => void (done = true)
+    const work = start()
+    work.then(settle, settle)
+    while (!done) {
+      if (asleep) mock.timers.tick(1000)
+      await new Promise((next) => setImmediate(next))
+    }
+    return await work
+  } finally {
+    globalThis.setTimeout = setTimeout
+  }
 }
 
 test("a sign-in on a device", async () => {
@@ -228,7 +244,7 @@ test("a sign-in on a device", async () => {
     return answers.shift()!()
   }
   const start = Date.now()
-  const got = await hurry(app.waitDevice(device))
+  const got = await hurry(() => app.waitDevice(device))
   assert.equal(got.person?.id, "usr_1")
   assert.equal(last().form.device_code, "dc")
   // 5, 5, then 10 after slow_down, then 20 after a failure.
@@ -236,9 +252,15 @@ test("a sign-in on a device", async () => {
   for (const [i, least] of [5, 5, 10, 20].entries())
     assert.ok(gaps[i]! >= least && gaps[i]! <= least + 2, String(gaps))
   server.answer = () => error("access_denied")
-  await assert.rejects(hurry(app.waitDevice(device)), code("access_denied"))
+  await assert.rejects(
+    hurry(() => app.waitDevice(device)),
+    code("access_denied")
+  )
   server.answer = () => error("authorization_pending")
-  await assert.rejects(hurry(app.waitDevice(device)), code("expired_token"))
+  await assert.rejects(
+    hurry(() => app.waitDevice(device)),
+    code("expired_token")
+  )
   const signal = AbortSignal.abort(new Error("given up"))
   const again = { ...device, expires: new Date(Date.now() + 60_000) }
   await assert.rejects(app.waitDevice(again, { signal }), /given up/)
@@ -399,7 +421,7 @@ test("an agent acts for a person, and asks them first", async () => {
     ...as(),
   })
   server.answer = token
-  assert.equal((await hurry(agent.answer(asked))).accessToken, "at")
+  assert.equal((await hurry(() => agent.answer(asked))).accessToken, "at")
   assert.equal(last().form.auth_req_id, "req")
   await assert.rejects(agent.introspect("at"), TypeError)
 })
