@@ -71,23 +71,6 @@ node scripts/release.mjs minor --push
 
 The script sets the version in every SDK, dates the changelog, commits, and creates two tags: `v1.2.0`, and `packages/go/v1.2.0` for the Go module. Without `--push` it stops there, so you can look first.
 
-The tag starts the [release workflow](.github/workflows/release.yml). It runs CI, publishes to npm and crates.io, and creates the GitHub release. If a job fails, fix the cause and re-run the failed jobs: what is already published is skipped. A published version cannot be replaced; release the next patch instead. Pre-releases go to npm as `next`.
+The tag starts the [release workflow](.github/workflows/release.yml). It runs CI, publishes to npm and crates.io, and creates the GitHub release. If a job fails, fix the cause and re-run the failed jobs: what is already published is skipped. A published version cannot be replaced; release the next patch instead. Pre-releases go to npm as `next`; `release.mjs 1.0.0` after `1.0.0-rc.1` keeps its notes.
 
-### First release
-
-npm and crates.io accept a workflow only for a package that exists. So an owner of the `@cubis` npm organization publishes one pre-release by hand:
-
-```bash
-node scripts/release.mjs set 0.1.0-rc.0
-(cd packages/node && npm ci && npm login && npm publish --tag next)
-(cd packages/rust && cargo login && cargo publish --all-features --allow-dirty)
-git checkout packages
-```
-
-Then add a trusted publisher in the package's settings on [npm](https://www.npmjs.com/package/@cubis/mandra/access) and [crates.io](https://crates.io/crates/mandra/settings): owner `cubetiqlabs`, repository `mandra-sdks`, workflow `release.yml`, no environment. On npm, also allow `npm publish`. npm drops a trusted publisher that is not used within two days, so release straight away:
-
-```bash
-node scripts/release.mjs 0.1.0 --push
-```
-
-From then on nobody needs a token to publish. Delete this section when it is done.
+Nobody needs a token to publish: npm and crates.io trust `release.yml` in this repository.

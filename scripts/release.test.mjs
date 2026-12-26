@@ -25,6 +25,12 @@ test("the changelog", () => {
   assert.equal(section(dated, "1.0"), undefined)
   assert.throws(() => date(dated, "1.2.0", "2026-03-01"), /nothing under/)
   assert.throws(() => date(log, "1.0.0", "2026-03-01"), /already has/)
+
+  const candidate = date(log, "1.1.0-rc.0", "2026-02-01")
+  assert.equal(date(candidate, "1.1.0", "2026-02-01"), dated)
+  assert.throws(() => date(candidate, "1.2.0", "2026-03-01"), /nothing under/)
+  assert.throws(() => date(candidate, "1.1.0-rc.1", "2026-03-01"), /nothing under/)
+  assert.throws(() => date("# Changelog\n\n## Unreleased\n", "1.1.0", "2026-03-01"), /nothing under/)
 })
 
 test("a release, in a copy of this repository", (t) => {
