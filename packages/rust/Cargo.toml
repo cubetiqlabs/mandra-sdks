@@ -9,8 +9,6 @@ readme = "README.md"
 keywords = ["oidc", "oauth2", "sso", "iam", "mcp"]
 categories = ["authentication", "web-programming"]
 license = "MIT"
-# Taken out when it is time to publish.
-publish = false
 
 [features]
 # Verifier::require, a layer for axum, tonic and anything else made of tower.

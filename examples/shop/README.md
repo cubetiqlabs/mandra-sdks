@@ -10,7 +10,7 @@ A small shop in three programs, to see Mandra ID work from end to end. People si
 
 ## Run it
 
-You need Node 22.18, Go 1.25, and [Mandra](https://github.com/cubetiqlabs/mandra) with agents' own keys, on this computer. Your account there must be an owner with two-step verification on.
+You need Node 22.18, Go 1.25, and a Mandra server on this computer. Your account there must be an owner with two-step verification on.
 
 ```bash
 ./install.sh
