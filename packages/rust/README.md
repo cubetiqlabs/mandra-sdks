@@ -120,4 +120,4 @@ let event = read_webhook(secret, &headers, body)?; // handle each event.id once
 
 `is_unavailable()` means that Mandra did not answer: 503, not 401. `code()` is a word to act on, such as `invalid_grant`: the person has to sign in again.
 
-Whole programs: [a website](https://github.com/cubetiqlabs/mandra-sdks/blob/main/packages/rust/examples/server.rs) and [a command line tool](https://github.com/cubetiqlabs/mandra-sdks/blob/main/packages/rust/examples/device.rs). MIT
+More: [guides](https://github.com/cubetiqlabs/mandra-sdks#documentation), [a website](https://github.com/cubetiqlabs/mandra-sdks/blob/main/packages/rust/examples/server.rs) and [a command line tool](https://github.com/cubetiqlabs/mandra-sdks/blob/main/packages/rust/examples/device.rs). MIT

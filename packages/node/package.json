@@ -15,8 +15,12 @@
     "url": "git+https://github.com/cubetiqlabs/mandra-sdks.git",
     "directory": "packages/node"
   },
+  "homepage": "https://github.com/cubetiqlabs/mandra-sdks#readme",
+  "bugs": "https://github.com/cubetiqlabs/mandra-sdks/issues",
   "license": "MIT",
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {

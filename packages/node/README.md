@@ -83,6 +83,8 @@ const yes = await agent.answer(asked)
 An agent does best with a key pair of its own. The private key is never sent, and Mandra has only the public half:
 
 ```ts
+import { newOwnKey } from "@cubis/mandra"
+
 const { privateKey, publicKey } = newOwnKey() // once: keep the first as a secret, and add the second in Mandra
 const agent = new Machine({
   issuer: "https://id.example.com",
@@ -111,4 +113,4 @@ const event = readWebhook(secret, request.headers, rawBody) // handle each event
 
 Everything throws a `MandraError`. `status` is 401 when somebody is refused and 503 when Mandra did not answer. `code` is a word to act on, such as `invalid_grant`: the person has to sign in again.
 
-Whole programs: [a website](https://github.com/cubetiqlabs/mandra-sdks/blob/main/packages/node/examples/server.ts) and [a command line tool](https://github.com/cubetiqlabs/mandra-sdks/blob/main/packages/node/examples/device.ts). MIT
+More: [guides](https://github.com/cubetiqlabs/mandra-sdks#documentation), [a website](https://github.com/cubetiqlabs/mandra-sdks/blob/main/packages/node/examples/server.ts) and [a command line tool](https://github.com/cubetiqlabs/mandra-sdks/blob/main/packages/node/examples/device.ts). MIT
