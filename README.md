@@ -1,46 +1,44 @@
 # Mandra SDKs
 
-Sign people in with Mandra, check its tokens, and call it from your server.
+[![CI](https://github.com/cubetiqlabs/mandra-sdks/actions/workflows/ci.yml/badge.svg)](https://github.com/cubetiqlabs/mandra-sdks/actions/workflows/ci.yml)
 
-| Language | Package | Needs |
+Server SDKs for Mandra, one identity for people, services and AI agents.
+
+| | Install | Requires |
 | --- | --- | --- |
-| [Go](packages/go) | `github.com/cubetiqlabs/mandra-sdks/packages/go` | Go 1.25 |
-| [Node](packages/node) | `@cubis/mandra` | Node 22.18 |
-| [Rust](packages/rust) | `mandra` | Rust 1.88, Tokio |
+| [Go](packages/go) | `go get github.com/cubetiqlabs/mandra-sdks/packages/go` | Go 1.25 |
+| [Node](packages/node) | `npm install @cubis/mandra` | Node 22.18 |
+| [Rust](packages/rust) | `cargo add mandra --features tower` | Rust 1.88, Tokio |
 
-All three do the same things, under the names each language would use:
+Protecting an API takes a few lines. In Node:
 
-| | What for |
-| --- | --- |
-| **Verifier** | Protect an API or an MCP tool, and hear about sign-outs |
-| **App** | Sign people in on a website, an app, a command line or a television |
-| **Machine** | Tokens for a service or an AI agent, acting for a person, asking for approval |
-| **API** | Ask what somebody may do, check API keys, manage an organization |
-| **Webhooks** | Read and check a message |
+```ts
+import { Verifier } from "@cubis/mandra"
 
-Each package has a website and a command line tool in `examples/`. [examples/shop](examples/shop) puts them together: a Next.js website, a Go API and an AI agent that asks before it acts.
-
-## Safe by default
-
-- Tokens are checked on your server, against Mandra's published keys, so a request costs no call. Only ES256 is accepted, whatever a token says about itself.
-- A sign-in always uses PKCE, a state and a nonce, and the issuer of the answer is checked.
-- Mandra's address must be `https` (or `localhost`). Redirects are not followed, answers are limited in size, and calls end after ten seconds.
-- Keys follow rotation, many requests share one fetch, and strange key ids cannot make your server flood Mandra.
-- "Refused" and "could not ask" are different errors, so an outage is a 503 and never lets anybody in.
-- Secrets stay out of logs.
-
-A sign-out is noticed when the access token ends, at most ten minutes later. Where that is too long, use `introspect` or the sign-out message.
-
-## Develop
-
-The SDKs share one version, one [changelog](CHANGELOG.md) and one set of [security cases](spec/README.md).
-
-```bash
-cd packages/go   && go vet ./... && go test -race ./...
-cd packages/node && npm ci && npm run typecheck && npm test
-cd packages/rust && cargo clippy --all-targets --all-features && cargo test --all-features
+const auth = new Verifier({ issuer: "https://id.example.com", audiences: ["app_..."] })
+app.get("/orders", auth.middleware("orders.read"), listOrders)
 ```
 
-Found a security problem? See [SECURITY.md](SECURITY.md).
+## What is in it
+
+Each SDK has the same five parts, named the way its language does it.
+
+| Part | Use it to |
+| --- | --- |
+| **Verifier** | Validate access tokens in an API or MCP server; receive back-channel logouts |
+| **App** | Sign people in, in a browser or on a device without one; refresh, revoke, introspect |
+| **Machine** | Get tokens as a service or an agent; act for a person; ask for approval |
+| **API** | Check permissions and API keys; call the management API |
+| **Webhooks** | Verify and parse webhook messages |
+
+Tokens are validated locally against Mandra's published keys, so a request to your API makes no call to Mandra.
+
+## Documentation
+
+- [Getting started](docs/getting-started.md): from an empty project to a signed-in person and a protected API
+- [Services and agents](docs/agents.md): machine tokens, delegation, approvals and MCP servers
+- [Going to production](docs/production.md): sessions, sign-out, errors, and what the SDKs check for you
+- [Angkor Coffee](examples/shop): a Next.js site, a Go API and an AI agent working together
+- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 [MIT](LICENSE)

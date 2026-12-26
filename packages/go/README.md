@@ -87,4 +87,4 @@ event, err := mandra.ReadWebhook(secret, r) // handle each event.ID once
 | `errors.Is(err, mandra.ErrUnavailable)` | 503: Mandra did not answer |
 | `mandra.IsCode(err, "invalid_grant")` | The person has to sign in again |
 
-Whole programs: [a website](examples/server/main.go) and [a command line tool](examples/device/main.go). [MIT](LICENSE)
+More: [guides](https://github.com/cubetiqlabs/mandra-sdks#documentation), [a website](examples/server/main.go) and [a command line tool](examples/device/main.go). [MIT](LICENSE)
