@@ -1,6 +1,6 @@
 [package]
 name = "mandra"
-version = "0.1.0"
+version = "0.1.0-rc.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Sign people in with Mandra, check its tokens, and call it from a Rust server."
