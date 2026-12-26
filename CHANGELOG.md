@@ -2,7 +2,7 @@
 
 The Go, Node and Rust SDKs share one version.
 
-## 0.1.0-rc.0 (2026-12-26)
+## 0.1.0 (2026-12-26)
 
 - Verify access tokens, for APIs and MCP tools, and read sign-out messages.
 - Sign people in on the web and on devices without a browser. Refresh, revoke, introspect.

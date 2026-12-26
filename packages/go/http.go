@@ -14,7 +14,7 @@ import (
 )
 
 // Version is sent to Mandra with every call.
-const Version = "0.1.0-rc.0"
+const Version = "0.1.0"
 
 const (
 	callTime  = 10 * time.Second
