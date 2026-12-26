@@ -30,7 +30,7 @@ A sign-in has two requests. The first creates a **flow** and redirects the brows
 
 `finish` checks the state, issuer, nonce and ID token, and returns the person. Then start a new session, and use the person's `id` (`usr_...`) as the key in your database. Email addresses change; ids do not.
 
-Complete programs, sign-out included: [Go](../packages/go/examples/server/main.go), [Node](../packages/node/examples/server.ts), [Rust](../packages/rust/examples/server.rs). Run one with the variables above.
+A complete site in Go, Node and Rust, with refresh and sign-out: [website](../examples/website).
 
 ## 3. Protect an API
 
@@ -51,12 +51,12 @@ Scopes say what a token may be used for. What the person's roles allow **right n
 2. Create an `API` with the organization's id and that key.
 3. Call `allows` with the caller's claims before the action.
 
-Use `allows` for whoever sent a token: it holds agents and services to their token's scopes as well. `can` looks only at roles.
+Use `allows` for whoever sent a token: it holds agents and services to their token's scopes as well. `can` looks only at roles. Example: [api](../examples/api).
 
 ## Without a browser
 
-For a terminal or a television, switch on device sign-in for the app. Call `startDevice`, show the person the address and the code, then call `waitDevice`. Examples: [Go](../packages/go/examples/device/main.go), [Node](../packages/node/examples/device.ts), [Rust](../packages/rust/examples/device.rs).
+For a terminal or a television, switch on device sign-in for the app. Call `startDevice`, show the person the address and the code, then call `waitDevice`. Example: [cli](../examples/cli).
 
 ## Next
 
-The [Go](../packages/go), [Node](../packages/node) and [Rust](../packages/rust) pages show each call. Read [going to production](production.md) before you launch.
+The [examples](../examples) run against Mandra's staging server after one setup. The [Go](../packages/go), [Node](../packages/node) and [Rust](../packages/rust) pages show each call. Read [going to production](production.md) before you launch.

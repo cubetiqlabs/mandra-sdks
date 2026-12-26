@@ -1,29 +1,33 @@
 # Angkor Coffee
 
-A small shop in three programs, to see Mandra ID work from end to end. People sign in to the website. An AI agent with an identity of its own finds orders for them, and pays nobody back before they say yes.
+A small shop in three programs, to see Mandra work from end to end. People sign in to the website. An AI agent with an identity of its own finds orders for them, and pays nobody back before they say yes.
 
 | | Runs on | With | Signs in with |
 | --- | --- | --- | --- |
 | [web](web) | :4000 | Next.js, `@cubis/mandra` | A person's sign-in |
-| [api](api) | :4001 | Go, `mandra-sdks/packages/go` | A key that may only ask who may do what |
+| [api](api) | :4001 | Go, the Go SDK | A key that may only ask who may do what |
 | [agent](agent) | :4002 | Node, `@cubis/mandra` | A key pair of its own; Mandra has the public half |
 
 ## Run it
 
-You need Node 22.18, Go 1.25, and a Mandra server on this computer. Your account there must be an owner with two-step verification on.
+You need Node 22.18, Go 1.25, and an account on Mandra's staging server, `https://mandra-staging.cubis.tech`, that owns an organization and has two-step verification on.
 
 ```bash
 ./install.sh
-MANDRA_ISSUER=http://localhost:3000 node setup.mjs
+node setup.mjs      # asks for your email, password and code
 ./start.sh
 ```
 
-`setup.mjs` makes the project, the roles, the website's app and both service accounts, and writes three `.env` files that git ignores. Then open http://localhost:4000 and:
+`setup.mjs` makes the project **Angkor Coffee**, the roles, the website's app and both service accounts, and writes three `.env` files that git ignores. For another Mandra, set `MANDRA_ISSUER` before it.
+
+Then open http://localhost:4000 and:
 
 1. Sign in, and refund order 18 yourself.
 2. Ask the helper: "Sokha wants the money back for the beans". It has to ask for your permission to read orders. Allow it in Mandra, and ask again.
 3. It found order 17 and waits. Open Mandra, read exactly what it wants to do, and approve.
-4. Sign out in Mandra. The shop has signed you out too.
+4. Sign out of the shop.
+
+Signing out in Mandra signs you out of the shop too, once Mandra can reach it: run `setup.mjs` with `WEB_URL` set to a public address.
 
 ## What happens in step 3
 
@@ -53,4 +57,4 @@ The API does not trust the agent, however it was talked into something. It refun
 
 - **A model.** The agent picks an order by matching words, so it runs without an account anywhere. Put your model into [agent/choose.ts](agent/choose.ts).
 - **Storage.** Orders, sessions and tasks are in memory and gone after a restart.
-- **Addresses.** `WEB_URL`, `API_URL` and `AGENT_URL` for `setup.mjs`. Away from your own computer, use https and pass the secrets as your platform does it.
+- **Addresses.** Set `WEB_URL`, `API_URL` and `AGENT_URL` before `setup.mjs`. Away from your own computer, use https and pass the secrets as your platform does it.

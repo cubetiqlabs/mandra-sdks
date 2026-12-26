@@ -1,8 +1,0 @@
-{
-  "name": "shop",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "@cubis/mandra": "file:../../packages/node"
-  }
-}

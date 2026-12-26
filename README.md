@@ -38,6 +38,7 @@ Tokens are validated locally against Mandra's published keys, so a request to yo
 - [Getting started](docs/getting-started.md): from an empty project to a signed-in person and a protected API
 - [Services and agents](docs/agents.md): machine tokens, delegation, approvals and MCP servers
 - [Going to production](docs/production.md): sessions, sign-out, errors, and what the SDKs check for you
+- [Examples](examples): a website, a command line tool, an API, a service, an AI agent, an MCP server, API keys and webhooks, each in Go, Node and Rust with a guide
 - [Angkor Coffee](examples/shop): a Next.js site, a Go API and an AI agent working together
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 

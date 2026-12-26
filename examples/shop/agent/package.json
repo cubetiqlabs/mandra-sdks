@@ -8,7 +8,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@cubis/mandra": "file:../../../packages/node"
+    "@cubis/mandra": "^0.1.0"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

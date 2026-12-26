@@ -1,0 +1,49 @@
+[package]
+name = "mandra-examples"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+autobins = false
+
+[dependencies]
+axum = "0.8"
+mandra = { version = "0.1", features = ["tower"] }
+rand = "0.9"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+rmcp = { version = "3", features = ["transport-streamable-http-server"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "time"] }
+
+[[bin]]
+name = "website"
+path = "website/main.rs"
+
+[[bin]]
+name = "cli"
+path = "cli/main.rs"
+
+[[bin]]
+name = "api"
+path = "api/main.rs"
+
+[[bin]]
+name = "service"
+path = "service/main.rs"
+
+[[bin]]
+name = "agent"
+path = "agent/main.rs"
+
+[[bin]]
+name = "keys"
+path = "keys/main.rs"
+
+[[bin]]
+name = "mcp"
+path = "mcp/main.rs"
+
+[[bin]]
+name = "webhooks"
+path = "webhooks/main.rs"

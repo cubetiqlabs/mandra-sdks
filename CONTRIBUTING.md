@@ -3,9 +3,10 @@
 ## Layout
 
 ```
-packages/go, node, rust   one SDK each, with its tests and examples
+packages/go, node, rust   one SDK each, with its tests
 spec/                     test vectors that all three must pass
-examples/shop             an application that uses the Go and Node SDKs
+examples/                 one folder for each use case: a guide, and a program in each language
+examples/shop             a whole application with the Go and Node SDKs
 docs/                     guides for all languages
 scripts/release.mjs       makes a release
 ```
@@ -31,7 +32,7 @@ Install Go, Node and Rust at the versions in the [README](README.md), or later. 
 | `packages/rust` | `cargo clippy --all-targets --all-features -- -D warnings && cargo test --all-features` | `cargo fmt` |
 | root | `node --test scripts/*.test.mjs` | |
 
-CI also runs the example, the oldest supported versions and vulnerability checks.
+CI also builds the examples, the oldest supported versions and vulnerability checks.
 
 ## Changing something
 
@@ -47,6 +48,18 @@ A few rules hold everywhere:
 - Requests go through the `http` file, so that every call has the same limits.
 - No secret in an error, a log line or debug output.
 - A new dependency needs a good reason: everyone who installs the SDK gets it too.
+
+### Examples
+
+They use the published SDKs, as a reader would, not the code next to them. So an example of a new feature comes after its release. Each folder has `main.go`, `main.ts` and `main.rs` that do the same, on the same port, and a `README.md`. In `examples`:
+
+```bash
+npm ci && npm run typecheck && npm run format
+gofmt -w . && go vet ./...
+cargo fmt && cargo clippy -- -D warnings
+```
+
+To try them, follow [their README](examples/README.md).
 
 ### Test vectors
 
