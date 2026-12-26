@@ -58,9 +58,8 @@ export function section(changelog, title) {
 export function date(changelog, version, day) {
   if (section(changelog, version) !== undefined) throw new Error(`CHANGELOG.md already has ${version}`)
   const latest = changelog.match(/^## .*$/m)?.[0] ?? ""
-  const from = section(changelog, "Unreleased") ? "## Unreleased" : latest
-  if (from !== "## Unreleased" && !from.startsWith(`## ${version}-`))
-    throw new Error('CHANGELOG.md has nothing under "## Unreleased": say there what changed')
+  const from = section(changelog, "Unreleased") ? "## Unreleased" : latest.startsWith(`## ${version}-`) && latest
+  if (!from) throw new Error('CHANGELOG.md has nothing under "## Unreleased": say there what changed')
   return changelog.replace(`\n${from}\n`, `\n## ${version} (${day})\n`)
 }
 
