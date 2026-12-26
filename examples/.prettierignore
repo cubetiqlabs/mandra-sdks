@@ -1,0 +1,4 @@
+shop/
+target/
+node_modules/
+*.md

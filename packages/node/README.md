@@ -113,4 +113,4 @@ const event = readWebhook(secret, request.headers, rawBody) // handle each event
 
 Everything throws a `MandraError`. `status` is 401 when somebody is refused and 503 when Mandra did not answer. `code` is a word to act on, such as `invalid_grant`: the person has to sign in again.
 
-More: [guides](https://github.com/cubetiqlabs/mandra-sdks#documentation), [a website](https://github.com/cubetiqlabs/mandra-sdks/blob/main/packages/node/examples/server.ts) and [a command line tool](https://github.com/cubetiqlabs/mandra-sdks/blob/main/packages/node/examples/device.ts). MIT
+More: [guides](https://github.com/cubetiqlabs/mandra-sdks#documentation) and [examples](https://github.com/cubetiqlabs/mandra-sdks/tree/main/examples#readme) for websites, APIs, agents, MCP servers and more. MIT

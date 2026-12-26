@@ -54,6 +54,22 @@ jobs:
       - run: npm run build
       - run: npm audit
 
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: examples } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: stable, cache-dependency-path: examples/go.sum }
+      - run: npm ci --ignore-scripts && npm run format:check && npm run typecheck && npm audit
+      - run: test -z "$(gofmt -l */*.go)"
+      - run: go mod tidy -diff && go vet ./...
+      - run: cargo fmt --check && cargo clippy --locked -- -D warnings
+
   shop:
     runs-on: ubuntu-latest
     timeout-minutes: 15

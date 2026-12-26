@@ -1,2 +1,4 @@
+github.com/cubetiqlabs/mandra-sdks/packages/go v0.1.0 h1:KqYM9r0fThq9CjicbxGJmXO0qlgNwkuCXIy+Onuw1Bg=
+github.com/cubetiqlabs/mandra-sdks/packages/go v0.1.0/go.mod h1:iCFJUfQh55uIqND9FFkPe6EwDkNqimqA+uecQrHaESw=
 github.com/go-jose/go-jose/v4 v4.1.9 h1:pKfeQkig1NmgK4hJrZYXLEYURXfoJB61Larw0uIW4gY=
 github.com/go-jose/go-jose/v4 v4.1.9/go.mod h1:x4oUasVrzR7071A4TnHLGSPpNOm2a21K9Kf04k1rs08=

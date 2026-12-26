@@ -32,10 +32,6 @@ axum = "0.8"
 tokio = { version = "1.55", features = ["macros", "rt-multi-thread", "net", "test-util"] }
 tower = { version = "0.5", features = ["util"] }
 
-[[example]]
-name = "server"
-required-features = ["tower"]
-
 [package.metadata.docs.rs]
 all-features = true
 

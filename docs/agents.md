@@ -12,7 +12,7 @@ From best to simplest:
 | **Own key pair** | The program signs in with a private key that never leaves it. Mandra has the public half | `NewMachineWithOwnKey`, `privateKey`, `Machine::with_own_key` |
 | **API key** | A shared secret, `mnd_...` | `NewMachine`, `key`, `Machine::new` |
 
-`token` caches the access token and renews it two minutes before it expires. Call it for every request instead of storing the result. One `Machine` is safe to share.
+`token` caches the access token and renews it two minutes before it expires. Call it for every request instead of storing the result. One `Machine` is safe to share. Example: [service](../examples/service).
 
 ## Acting for a person
 
@@ -38,7 +38,7 @@ For anything that costs money or cannot be undone, ask the person first:
 - compare every field of `details` with the action
 - accept each approval id once, recorded in the same transaction as the action
 
-[orders.go](../examples/shop/api/orders.go) in the example does all three.
+The [api](../examples/api) example does all three, and the [agent](../examples/agent) example asks.
 
 ## MCP servers
 
@@ -49,4 +49,4 @@ An MCP server is an API whose clients find out by themselves where to sign in.
 3. Serve its metadata at the path the verifier gives you, without authentication.
 4. Protect the MCP endpoint as you would any route.
 
-Tokens for a tool work only at that tool. Never pass one on to another API: get a token of your own with `Machine`.
+Tokens for a tool work only at that tool. Never pass one on to another API: get a token of your own with `Machine`. Example: [mcp](../examples/mcp).

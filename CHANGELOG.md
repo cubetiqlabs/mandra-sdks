@@ -2,6 +2,10 @@
 
 The Go, Node and Rust SDKs share one version.
 
+## Unreleased
+
+- The READMEs lead to the new examples: a guide and a program in each language for eight use cases.
+
 ## 0.1.0 (2026-12-26)
 
 - Verify access tokens, for APIs and MCP tools, and read sign-out messages.
