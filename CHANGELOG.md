@@ -2,7 +2,7 @@
 
 The Go, Node and Rust SDKs share one version.
 
-## Unreleased
+## 0.1.1 (2026-12-28)
 
 - The READMEs lead to the new examples: a guide and a program in each language for eight use cases.
 
